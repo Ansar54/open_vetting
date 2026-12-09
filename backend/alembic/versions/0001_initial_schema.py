@@ -122,4 +122,6 @@ def downgrade() -> None:
     op.drop_table("assessments")
     op.drop_index(op.f("ix_users_email"), table_name="users")
     op.drop_table("users")
+    for enum_name in ("user_role", "difficulty", "assessment_status"):
+        op.execute(f"DROP TYPE IF EXISTS {enum_name}")
     # ### end Alembic commands ###
