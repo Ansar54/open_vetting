@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_db
-from app.models import Role, User
+from app.models import OrgRole, Role, User
 from app.security import decode_access_token
 
 DbSession = Annotated[Session, Depends(get_db)]
@@ -40,3 +40,12 @@ def require_role(role: Role):
 
 Recruiter = Annotated[User, Depends(require_role(Role.recruiter))]
 Candidate = Annotated[User, Depends(require_role(Role.candidate))]
+
+
+def require_org_admin(user: Recruiter) -> User:
+    if user.org_role not in (OrgRole.owner, OrgRole.admin):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only team admins can do this")
+    return user
+
+
+OrgAdmin = Annotated[User, Depends(require_org_admin)]

@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app.deps import Candidate, DbSession
-from app.models import Answer, Assessment, AssessmentStatus, Attempt, User
+from app.models import Answer, Assessment, AssessmentStatus, Attempt, Stage, User
 from app.schemas import (
     AnswerIn,
     AttemptStartOut,
@@ -13,6 +13,7 @@ from app.schemas import (
     InvitePreview,
     QuestionCandidateOut,
     ResultOut,
+    SignalsIn,
     SubmitIn,
 )
 from app.services.generator import get_generator
@@ -142,9 +143,37 @@ def submit(attempt_id: str, body: SubmitIn, db: DbSession, user: Candidate):
         ans.is_correct = correctness.get(ans.question_id, False)
     t.score, t.correct_count, t.topic_breakdown = percent, correct, topics
     t.submitted_at = datetime.now(UTC)
+    t.stage = Stage.to_review
     t.feedback = get_generator().write_feedback(job_role=a.job_role, score=percent, topics=topics)
     db.commit()
     return build_result(t)
+
+
+@router.post("/attempts/{attempt_id}/signals", status_code=status.HTTP_204_NO_CONTENT)
+def report_signals(attempt_id: str, body: SignalsIn, db: DbSession, user: Candidate):
+    """Browser-reported integrity signals: tab switches, pastes, time per question.
+
+    Counts are added to what is stored. They are shown to recruiters as context,
+    never used to change a score.
+    """
+    t = _my_attempt(db, attempt_id, user)
+    if t.submitted_at:
+        return
+    t.focus_lost_count += body.focus_lost
+    t.paste_count += body.paste
+    if body.time_spent_ms:
+        valid = {q.id for q in t.assessment.questions}
+        rows = {a.question_id: a for a in t.answers}
+        for qid, ms in body.time_spent_ms.items():
+            if qid not in valid or ms <= 0:
+                continue
+            row = rows.get(qid)
+            if row is None:
+                row = Answer(question_id=qid, selected_index=None)
+                t.answers.append(row)
+                rows[qid] = row
+            row.time_spent_ms = (row.time_spent_ms or 0) + min(ms, 3_600_000)
+    db.commit()
 
 
 @router.get("/me/attempts", response_model=list[CandidateAttemptOut])

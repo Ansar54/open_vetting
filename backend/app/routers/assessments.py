@@ -24,6 +24,7 @@ def _summary(a: Assessment) -> AssessmentSummary:
     out = AssessmentSummary.model_validate(a)
     out.question_count = len(a.questions)
     out.attempt_count = sum(1 for t in a.attempts if t.submitted_at)
+    out.created_by = a.owner.full_name
     return out
 
 
@@ -36,7 +37,7 @@ def _detail(a: Assessment) -> AssessmentDetail:
 
 def _owned(db: DbSession, assessment_id: str, user: User) -> Assessment:
     a = db.get(Assessment, assessment_id)
-    if a is None or a.owner_id != user.id:
+    if a is None or a.org_id != user.org_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Assessment not found")
     return a
 
@@ -53,7 +54,7 @@ def _ensure_editable(a: Assessment) -> None:
 def list_assessments(db: DbSession, user: Recruiter):
     rows = db.scalars(
         select(Assessment)
-        .where(Assessment.owner_id == user.id)
+        .where(Assessment.org_id == user.org_id)
         .order_by(Assessment.created_at.desc())
     )
     return [_summary(a) for a in rows]
@@ -61,7 +62,7 @@ def list_assessments(db: DbSession, user: Recruiter):
 
 @router.post("", response_model=AssessmentDetail, status_code=status.HTTP_201_CREATED)
 def create_assessment(body: AssessmentIn, db: DbSession, user: Recruiter):
-    a = Assessment(owner_id=user.id, **body.model_dump())
+    a = Assessment(org_id=user.org_id, owner_id=user.id, **body.model_dump())
     db.add(a)
     db.commit()
     db.refresh(a)

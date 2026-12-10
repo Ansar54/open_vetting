@@ -3,7 +3,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
 
-from app.models import AssessmentStatus, Difficulty, Role
+from app.models import AssessmentStatus, Difficulty, OrgRole, Role, Stage
 
 Str200 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Skill = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
@@ -19,6 +19,9 @@ class SignupIn(BaseModel):
     full_name: Str200
     password: str = Field(min_length=8, max_length=128)
     role: Role
+    # Recruiters either start a new organization or join one with a team invite.
+    company_name: Str200 | None = None
+    team_invite_token: str | None = Field(default=None, max_length=64)
 
 
 class LoginIn(BaseModel):
@@ -33,10 +36,16 @@ class UserOut(ORM):
     role: Role
 
 
+class MeOut(UserOut):
+    org_id: str | None = None
+    org_role: OrgRole | None = None
+    org_name: str | None = None
+
+
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"  # noqa: S105
-    user: UserOut
+    user: MeOut
 
 
 # ---------- questions ----------
@@ -106,6 +115,7 @@ class AssessmentSummary(ORM):
     created_at: datetime
     question_count: int = 0
     attempt_count: int = 0
+    created_by: str = ""
 
 
 class AssessmentDetail(AssessmentSummary):
@@ -186,3 +196,178 @@ class CandidateAttemptOut(BaseModel):
     submitted_at: datetime | None
     score: int | None
     passed: bool | None
+
+
+# ---------- team ----------
+class MemberOut(ORM):
+    id: str
+    email: EmailStr
+    full_name: str
+    org_role: OrgRole
+    created_at: datetime
+
+
+class TeamInviteIn(BaseModel):
+    email: EmailStr
+    org_role: OrgRole = OrgRole.member
+
+
+class TeamInviteOut(ORM):
+    id: str
+    email: EmailStr
+    org_role: OrgRole
+    token: str
+    created_at: datetime
+    expires_at: datetime
+
+
+class TeamOut(BaseModel):
+    org_id: str
+    org_name: str
+    members: list[MemberOut]
+    invites: list[TeamInviteOut]
+
+
+class OrgUpdate(BaseModel):
+    name: Str200
+
+
+class MemberUpdate(BaseModel):
+    org_role: OrgRole
+
+
+class TeamInvitePreview(BaseModel):
+    org_name: str
+    email: EmailStr
+    invited_by: str
+
+
+# ---------- pipeline ----------
+class Signals(BaseModel):
+    focus_lost_count: int
+    paste_count: int
+    total_time_ms: int
+    flagged: bool
+
+
+class CandidateRow(BaseModel):
+    attempt_id: str
+    candidate: UserOut
+    assessment_id: str
+    assessment_title: str
+    stage: Stage
+    score: int | None
+    passed: bool | None
+    started_at: datetime
+    submitted_at: datetime | None
+    signals: Signals
+    notes_count: int
+
+
+class NoteIn(BaseModel):
+    body: str = Field(min_length=1, max_length=4000)
+
+
+class NoteOut(BaseModel):
+    id: str
+    author: str
+    body: str
+    created_at: datetime
+
+
+class StageUpdate(BaseModel):
+    stage: Stage
+
+
+class CandidateDetail(ResultDetailOut):
+    stage: Stage
+    signals: Signals
+    notes: list[NoteOut]
+    time_spent_ms: dict[str, int]
+
+
+class SignalsIn(BaseModel):
+    focus_lost: int = Field(default=0, ge=0, le=1000)
+    paste: int = Field(default=0, ge=0, le=1000)
+    time_spent_ms: dict[str, int] = Field(default_factory=dict, max_length=50)
+
+
+# ---------- library ----------
+class LibraryQuestionIn(QuestionIn):
+    difficulty: Difficulty = Difficulty.mid
+
+
+class LibraryQuestionOut(ORM, LibraryQuestionIn):
+    id: str
+    created_at: datetime
+
+
+class FromLibraryIn(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=25)
+
+
+# ---------- analytics ----------
+class Kpis(BaseModel):
+    published_tests: int
+    candidates: int
+    completed: int
+    completion_rate: float | None
+    avg_score: float | None
+    pass_rate: float | None
+
+
+class Bucket(BaseModel):
+    label: str
+    count: int
+
+
+class DayCount(BaseModel):
+    day: str
+    count: int
+
+
+class SkillScore(BaseModel):
+    topic: str
+    pct_correct: float
+    answered: int
+
+
+class TestStat(BaseModel):
+    assessment_id: str
+    title: str
+    started: int
+    completed: int
+    avg_score: float | None
+    pass_rate: float | None
+
+
+class OverviewOut(BaseModel):
+    kpis: Kpis
+    score_histogram: list[Bucket]
+    submissions_by_day: list[DayCount]
+    stage_counts: dict[str, int]
+    skills: list[SkillScore]
+    tests: list[TestStat]
+
+
+class QuestionStat(BaseModel):
+    question_id: str
+    position: int
+    prompt: str
+    topic: str
+    answered: int
+    pct_correct: float | None
+    avg_time_ms: int | None
+    option_counts: list[int]
+    correct_index: int
+
+
+class AssessmentAnalytics(BaseModel):
+    started: int
+    completed: int
+    passed: int
+    avg_score: float | None
+    median_score: float | None
+    score_histogram: list[Bucket]
+    skills: list[SkillScore]
+    questions: list[QuestionStat]

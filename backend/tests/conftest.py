@@ -28,10 +28,13 @@ def client() -> TestClient:
     return TestClient(app)
 
 
-def _signup(client: TestClient, email: str, role: str) -> dict:
+def _signup(client: TestClient, email: str, role: str, **extra) -> dict:
+    if role == "recruiter" and "team_invite_token" not in extra:
+        extra.setdefault("company_name", f"{email.split('@')[0]} Inc")
     r = client.post(
         "/api/auth/signup",
         json={
+            **extra,
             "email": email,
             "full_name": email.split("@")[0],
             "password": "s3cret-pass",

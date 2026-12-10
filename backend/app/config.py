@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.8-flash"
     llm_provider: str = "auto"  # auto | gemini | fake
 
+    # Seeds a sample workspace on startup and enables one-click demo sign-in.
+    demo_mode: bool = False
+
     @property
     def is_production(self) -> bool:
         return self.environment == "production"

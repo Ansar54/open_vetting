@@ -1,13 +1,14 @@
 import time
 from collections import defaultdict, deque
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from sqlalchemy import func, select
 
 from app.config import get_settings
 from app.deps import CurrentUser, DbSession
-from app.models import User
-from app.schemas import LoginIn, SignupIn, TokenOut, UserOut
+from app.models import Organization, OrgRole, Role, TeamInvite, User
+from app.schemas import LoginIn, MeOut, SignupIn, TokenOut
 from app.security import DUMMY_HASH, create_access_token, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -39,7 +40,17 @@ def _issue(response: Response, user: User) -> TokenOut:
         samesite="lax",
         path="/",
     )
-    return TokenOut(access_token=token, user=UserOut.model_validate(user))
+    return TokenOut(access_token=token, user=me_out(user))
+
+
+def me_out(user: User) -> MeOut:
+    out = MeOut.model_validate(user)
+    out.org_name = user.org.name if user.org else None
+    return out
+
+
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
 
 
 @router.post("/signup", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
@@ -53,8 +64,31 @@ def signup(body: SignupIn, response: Response, db: DbSession) -> TokenOut:
         password_hash=hash_password(body.password),
         role=body.role,
     )
+    if body.role == Role.recruiter:
+        if body.team_invite_token:
+            invite = db.scalar(select(TeamInvite).where(TeamInvite.token == body.team_invite_token))
+            if (
+                invite is None
+                or invite.accepted_at is not None
+                or _aware(invite.expires_at) < datetime.now(UTC)
+            ):
+                raise HTTPException(status.HTTP_400_BAD_REQUEST, "This team invite is not valid")
+            if invite.email.lower() != email:
+                raise HTTPException(
+                    status.HTTP_400_BAD_REQUEST, "Sign up with the email address that was invited"
+                )
+            user.org_id, user.org_role = invite.org_id, invite.org_role
+            invite.accepted_at = datetime.now(UTC)
+        else:
+            if not body.company_name:
+                raise HTTPException(
+                    status.HTTP_422_UNPROCESSABLE_CONTENT, "company_name: Enter your company name"
+                )
+            user.org = Organization(name=body.company_name)
+            user.org_role = OrgRole.owner
     db.add(user)
     db.commit()
+    db.refresh(user)
     return _issue(response, user)
 
 
@@ -76,6 +110,19 @@ def logout(response: Response) -> None:
     response.delete_cookie(get_settings().cookie_name, path="/")
 
 
-@router.get("/me", response_model=UserOut)
-def me(user: CurrentUser) -> User:
-    return user
+@router.get("/me", response_model=MeOut)
+def me(user: CurrentUser) -> MeOut:
+    return me_out(user)
+
+
+@router.post("/demo", response_model=TokenOut)
+def demo_login(response: Response, db: DbSession) -> TokenOut:
+    """One-click sign-in to the seeded demo workspace (only when DEMO_MODE is on)."""
+    from app.seed import DEMO_EMAIL
+
+    if not get_settings().demo_mode:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Demo is not enabled")
+    user = db.scalar(select(User).where(User.email == DEMO_EMAIL))
+    if user is None:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Demo data is not loaded")
+    return _issue(response, user)
