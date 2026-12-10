@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, errorText } from "@/lib/api";
 import { homeFor, useSession } from "@/lib/session";
-import type { Role, User } from "@/lib/types";
+import type { Me, Role } from "@/lib/types";
 import { Button, ErrorNote, Field, Input, Sheet } from "./ui";
 
 function safeNext(next: string | null): string | null {
@@ -34,7 +34,7 @@ export function AuthForm({
     setBusy(true);
     setError("");
     try {
-      const res = await api<{ user: User }>(mode === "login" ? "/auth/login" : "/auth/signup", {
+      const res = await api<{ user: Me }>(mode === "login" ? "/auth/login" : "/auth/signup", {
         method: "POST",
         json:
           mode === "login"
@@ -44,6 +44,7 @@ export function AuthForm({
                 password: form.get("password"),
                 full_name: form.get("full_name"),
                 role,
+                ...(role === "recruiter" ? { company_name: form.get("company_name") } : {}),
               },
       });
       setUser(res.user);
@@ -96,6 +97,11 @@ export function AuthForm({
               <Field label="Full name">
                 <Input name="full_name" required maxLength={200} autoComplete="name" />
               </Field>
+              {role === "recruiter" && (
+                <Field label="Company" hint="Your team's workspace. You can invite teammates later.">
+                  <Input name="company_name" required maxLength={200} autoComplete="organization" />
+                </Field>
+              )}
             </>
           )}
           <Field label="Email">

@@ -111,7 +111,7 @@ def seed(db: Session, rng: random.Random | None = None) -> bool:
         db.flush()
 
         # Per-question difficulty so analytics show a realistic spread.
-        q_ease = {q.id: rng.uniform(0.35, 0.9) for q in a.questions}
+        q_ease = {q.id: rng.uniform(0.45, 0.92) for q in a.questions}
 
         for _ in range(n_cand):
             first, last = names[used]

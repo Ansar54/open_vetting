@@ -43,6 +43,7 @@ export interface AssessmentSummary {
   created_at: string;
   question_count: number;
   attempt_count: number;
+  created_by: string;
 }
 
 export interface AssessmentDetail extends AssessmentSummary {
@@ -113,4 +114,135 @@ export interface CandidateAttempt {
   submitted_at: string | null;
   score: number | null;
   passed: boolean | null;
+}
+
+export type OrgRole = "owner" | "admin" | "member";
+export type Stage = "in_progress" | "to_review" | "shortlisted" | "interviewing" | "hired" | "rejected";
+
+export interface Me extends User {
+  org_id: string | null;
+  org_role: OrgRole | null;
+  org_name: string | null;
+}
+
+export interface Signals {
+  focus_lost_count: number;
+  paste_count: number;
+  total_time_ms: number;
+  flagged: boolean;
+}
+
+export interface CandidateRow {
+  attempt_id: string;
+  candidate: User;
+  assessment_id: string;
+  assessment_title: string;
+  stage: Stage;
+  score: number | null;
+  passed: boolean | null;
+  started_at: string;
+  submitted_at: string | null;
+  signals: Signals;
+  notes_count: number;
+}
+
+export interface Note {
+  id: string;
+  author: string;
+  body: string;
+  created_at: string;
+}
+
+export interface CandidateDetail extends ResultDetail {
+  stage: Stage;
+  signals: Signals;
+  notes: Note[];
+  time_spent_ms: Record<string, number>;
+}
+
+export interface Member {
+  id: string;
+  email: string;
+  full_name: string;
+  org_role: OrgRole;
+  created_at: string;
+}
+
+export interface TeamInvite {
+  id: string;
+  email: string;
+  org_role: OrgRole;
+  token: string;
+  created_at: string;
+  expires_at: string;
+}
+
+export interface Team {
+  org_id: string;
+  org_name: string;
+  members: Member[];
+  invites: TeamInvite[];
+}
+
+export interface LibraryQuestion extends QuestionDraft {
+  id: string;
+  difficulty: Difficulty;
+  created_at: string;
+}
+
+export interface Bucket {
+  label: string;
+  count: number;
+}
+
+export interface SkillScore {
+  topic: string;
+  pct_correct: number;
+  answered: number;
+}
+
+export interface Overview {
+  kpis: {
+    published_tests: number;
+    candidates: number;
+    completed: number;
+    completion_rate: number | null;
+    avg_score: number | null;
+    pass_rate: number | null;
+  };
+  score_histogram: Bucket[];
+  submissions_by_day: { day: string; count: number }[];
+  stage_counts: Partial<Record<Stage, number>>;
+  skills: SkillScore[];
+  tests: {
+    assessment_id: string;
+    title: string;
+    started: number;
+    completed: number;
+    avg_score: number | null;
+    pass_rate: number | null;
+  }[];
+}
+
+export interface QuestionStat {
+  question_id: string;
+  position: number;
+  prompt: string;
+  topic: string;
+  answered: number;
+  pct_correct: number | null;
+  avg_time_ms: number | null;
+  option_counts: number[];
+  correct_index: number;
+}
+
+export interface AssessmentAnalytics {
+  started: number;
+  completed: number;
+  passed: number;
+  avg_score: number | null;
+  median_score: number | null;
+  score_histogram: Bucket[];
+  skills: SkillScore[];
+  questions: QuestionStat[];
 }

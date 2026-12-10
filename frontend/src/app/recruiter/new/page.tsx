@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { RequireRole } from "@/components/require-role";
 import { Button, ErrorNote, Field, Input, PageTitle, Select, Sheet } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
 import type { AssessmentDetail } from "@/lib/types";
@@ -101,13 +100,9 @@ function NewForm() {
 
 export default function NewAssessmentPage() {
   return (
-    <RequireRole role="recruiter">
-      {() => (
-        <>
+    <>
           <PageTitle title="Create a test" />
           <NewForm />
         </>
-      )}
-    </RequireRole>
   );
 }

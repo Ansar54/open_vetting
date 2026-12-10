@@ -2,11 +2,11 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api } from "./api";
-import type { User } from "./types";
+import type { Me, User } from "./types";
 
 interface Session {
-  user: User | null | undefined; // undefined = still loading
-  setUser: (u: User | null) => void;
+  user: Me | null | undefined; // undefined = still loading
+  setUser: (u: Me | null) => void;
   refresh: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -14,11 +14,11 @@ interface Session {
 const Ctx = createContext<Session | null>(null);
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [user, setUser] = useState<Me | null | undefined>(undefined);
 
   const refresh = useCallback(async () => {
     try {
-      setUser(await api<User>("/auth/me"));
+      setUser(await api<Me>("/auth/me"));
     } catch {
       setUser(null);
     }

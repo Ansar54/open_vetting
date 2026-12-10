@@ -1,5 +1,6 @@
 "use client";
 
+import { Md } from "@/components/inline-code";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, ButtonLink, ErrorNote, Loading, Sheet } from "@/components/ui";
@@ -48,6 +49,58 @@ function Test({ attempt }: { attempt: AttemptStart }) {
   // Mirrors `answers` for the timer-driven submit, which must not read stale state.
   const answersRef = useRef(attempt.saved_answers);
 
+  // Integrity signals: tab switches, pastes, and time on each question. Batched and
+  // flushed every 15s, on question change and before submit.
+  const pending = useRef({ focus_lost: 0, paste: 0, time: {} as Record<string, number> });
+  const shownAt = useRef<{ id: string; t: number } | null>(null);
+  const indexRef = useRef(index);
+
+  const flushSignals = useCallback(async () => {
+    const cur = shownAt.current;
+    if (cur) {
+      const now = Date.now();
+      pending.current.time[cur.id] = (pending.current.time[cur.id] ?? 0) + (now - cur.t);
+      shownAt.current = { id: cur.id, t: now };
+    }
+    const p = pending.current;
+    if (!p.focus_lost && !p.paste && !Object.keys(p.time).length) return;
+    pending.current = { focus_lost: 0, paste: 0, time: {} };
+    await api(`/attempts/${attempt.attempt_id}/signals`, {
+      method: "POST",
+      json: { focus_lost: p.focus_lost, paste: p.paste, time_spent_ms: p.time },
+    }).catch(() => undefined);
+  }, [attempt.attempt_id]);
+
+  useEffect(() => {
+    const onVis = () => {
+      if (document.visibilityState === "hidden") {
+        pending.current.focus_lost += 1;
+        void flushSignals();
+        shownAt.current = null;
+      } else {
+        const id = attempt.questions[indexRef.current]?.id;
+        if (id) shownAt.current = { id, t: Date.now() };
+      }
+    };
+    const onPaste = () => (pending.current.paste += 1);
+    document.addEventListener("visibilitychange", onVis);
+    document.addEventListener("paste", onPaste);
+    const timer = setInterval(() => void flushSignals(), 15_000);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      document.removeEventListener("paste", onPaste);
+      clearInterval(timer);
+    };
+  }, [attempt.questions, flushSignals]);
+
+  useEffect(() => {
+    indexRef.current = index;
+    const cur = shownAt.current;
+    const now = Date.now();
+    if (cur) pending.current.time[cur.id] = (pending.current.time[cur.id] ?? 0) + (now - cur.t);
+    shownAt.current = { id: attempt.questions[index].id, t: now };
+  }, [index, attempt.questions]);
+
   const q = attempt.questions[index];
   const total = attempt.questions.length;
   const answered = attempt.questions.filter((x) => answers[x.id] != null).length;
@@ -79,6 +132,7 @@ function Test({ attempt }: { attempt: AttemptStart }) {
         return;
       setSubmitting(true);
       setError("");
+      await flushSignals();
       try {
         const res = await api<Result>(`/attempts/${attempt.attempt_id}/submit`, {
           method: "POST",
@@ -95,7 +149,7 @@ function Test({ attempt }: { attempt: AttemptStart }) {
         setSubmitting(false);
       }
     },
-    [attempt.attempt_id, router, total],
+    [attempt.attempt_id, router, total, flushSignals],
   );
 
   const onExpire = useCallback(() => void submit(true), [submit]);
@@ -143,7 +197,7 @@ function Test({ attempt }: { attempt: AttemptStart }) {
           Question {index + 1} of {total}
           {q.topic && `, ${q.topic}`}
         </p>
-        <h1 className="mt-2 font-sans text-lg font-semibold leading-snug">{q.prompt}</h1>
+        <h1 className="mt-2 font-sans text-lg font-semibold leading-snug"><Md text={q.prompt} /></h1>
         <fieldset className="mt-5">
           <legend className="sr-only">Choose one answer</legend>
           <div className="space-y-2">
@@ -163,7 +217,7 @@ function Test({ attempt }: { attempt: AttemptStart }) {
                     onChange={() => pick(i)}
                     className="mt-1 h-4 w-4 accent-ink"
                   />
-                  <span>{o}</span>
+                  <span><Md text={o} /></span>
                 </label>
               );
             })}
@@ -266,6 +320,7 @@ export default function TakePage() {
         </dl>
         <p className="mt-6 text-sm text-muted">
           Your answers save as you go, so you can close the tab and come back. You can submit once.
+          The recruiter sees how long you spent and whether you switched tabs or pasted text.
           {invite.time_limit_minutes
             ? " The timer starts when you press Start and keeps running if you leave."
             : ""}
