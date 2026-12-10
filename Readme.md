@@ -1,45 +1,84 @@
 # Open Vetting
 
-Role-specific screening tests for hiring. A recruiter describes the role and the
-skills, Gemini drafts practical multiple-choice questions **with an answer key**,
-the recruiter reviews and publishes, and candidates take the test from a link.
-Scores are marked deterministically against the stored key and broken down by
-skill; Gemini then writes short feedback for the candidate.
+Skills screening for hiring teams. A recruiter describes the role and the skills,
+Gemini drafts practical multiple-choice questions **with an answer key**, the team
+reviews and publishes, and candidates take the test from a link. Scores are marked
+deterministically against the stored key, candidates move through a shared hiring
+pipeline, and analytics show where applicants struggle.
 
 ![CI](https://github.com/Ansar54/open_vetting/actions/workflows/ci.yml/badge.svg)
+
+**Try it:** `docker compose up --build`, open http://localhost:3000 and press
+**Explore the live demo**. That signs you in to a seeded team with 4 tests and 32 candidates.
+
+| Dashboard | Candidate review |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Candidate](docs/screenshots/candidate.png) |
+| **Per-question analytics** | **Taking a test (mobile)** |
+| ![Analytics](docs/screenshots/analytics.png) | ![Take a test](docs/screenshots/take-test-mobile.png) |
+
+## Features
+
+**For hiring teams**
+- Teams with owner, admin and member roles; teammates join through single-use, expiring invite links
+- AI-written questions (role, seniority, skills), editable, with explanations; a shared question library
+- Publish a test, share one link, close it when you're done
+- Hiring pipeline: to review, shortlisted, interviewing, hired, rejected, with threaded team notes
+- Analytics: completion and pass rates, score distribution, 30-day submissions, accuracy by skill,
+  and per-question difficulty with the spread of chosen options to catch ambiguous questions
+- Activity signals (tab switches, pastes, time per question) shown as interview context, never used to change a score
+
+**For candidates**
+- One link, autosaved answers, resume after closing the tab, server-enforced time limit
+- Score, per-skill breakdown and written feedback right after submitting
+- The answer key never reaches the browser
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] -->|pages| W[Next.js 16 web]
+  B -->|/api/* same origin| W
+  W -->|rewrite| A[FastAPI]
+  A --> P[(PostgreSQL 16)]
+  A -->|structured JSON| G[Gemini API]
+```
+
+- **Same-origin API.** The browser only talks to the Next.js origin; `/api/*` is proxied to
+  FastAPI, so the session cookie is first-party (`httpOnly`, `SameSite=Lax`) and no CORS is needed.
+- **Deterministic scoring.** Gemini returns questions validated against a Pydantic schema. The
+  correct option is stored server-side; scoring is a pure function over the stored key
+  (`app/services/scoring.py`), and AI only writes the feedback text afterwards.
+- **Multi-tenant by organization.** Every recruiter query is scoped to the caller's
+  `org_id`; candidates can only reach their own attempts.
+- **Analytics in SQL.** Aggregates (histograms, medians via `percentile_cont`, per-skill
+  accuracy, option distributions) are computed in Postgres, not in Python loops.
+- **Offline mode.** Without `GEMINI_API_KEY` a deterministic generator stands in, so the app,
+  tests and CI run with no external calls.
+
+```mermaid
+erDiagram
+  ORGANIZATION ||--o{ USER : "recruiters"
+  ORGANIZATION ||--o{ ASSESSMENT : owns
+  ORGANIZATION ||--o{ LIBRARY_QUESTION : owns
+  ORGANIZATION ||--o{ TEAM_INVITE : issues
+  ASSESSMENT ||--o{ QUESTION : has
+  ASSESSMENT ||--o{ ATTEMPT : receives
+  USER ||--o{ ATTEMPT : "candidate takes"
+  ATTEMPT ||--o{ ANSWER : records
+  ATTEMPT ||--o{ NOTE : "team notes"
+```
 
 ## Stack
 
 | Layer    | Tech |
 |----------|------|
 | API      | FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16 |
-| Auth     | Argon2id password hashing, JWT in an httpOnly SameSite cookie, login rate limiting |
-| AI       | Google Gemini (`gemini-3.8-flash` by default) via `google-genai`, structured JSON output validated with Pydantic |
-| Web      | Next.js 16 (App Router), React 19, Tailwind CSS 4 |
-| Quality  | pytest (28 tests on real Postgres), ruff, ESLint, TypeScript, GitHub Actions |
-| Ops      | Dockerfiles for both apps, Docker Compose for local full stack |
-
-```
-browser ──► Next.js (web) ──/api/* rewrite──► FastAPI (api) ──► Postgres
-                                                  └──────────► Gemini
-```
-
-The browser only ever talks to the Next.js origin; `/api/*` is proxied to FastAPI,
-so the session cookie stays first-party and no CORS is needed.
-
-## How it works
-
-**Recruiter**
-1. Create a test: title, role, seniority, skills, number of questions, optional time limit and pass mark.
-2. Gemini writes the questions. Each has four options, the correct index, an explanation and a skill tag.
-3. Edit, delete, add your own, or regenerate. Publish to get a candidate link.
-4. See every candidate's score, per-skill breakdown and answer-by-answer review.
-
-**Candidate**
-1. Open the link, sign up or sign in, start.
-2. Answers autosave; you can leave and resume. Time limits are enforced on the server.
-3. Submit once and see your score, per-skill breakdown and written feedback.
-   The answer key is never sent to the candidate's browser.
+| Auth     | Argon2id hashing, JWT in an httpOnly cookie, login rate limiting, org roles |
+| AI       | Google Gemini (`gemini-3.8-flash` by default) via `google-genai`, JSON schema output |
+| Web      | Next.js 16 (App Router), React 19, Tailwind CSS 4, hand-built SVG charts |
+| Testing  | pytest on real Postgres, Playwright end-to-end, ruff, ESLint, TypeScript |
+| Ops      | Docker images for both apps, Docker Compose, GitHub Actions, request-id access logs |
 
 ## Run locally
 
@@ -74,6 +113,8 @@ npm run dev                                # http://localhost:3000
 ```bash
 cd backend && uv run pytest            # needs a Postgres DB "openvetting_test"
 cd frontend && npm run lint && npm run typecheck && npm run build
+# End to end: start the API with DEMO_MODE=true LLM_PROVIDER=fake, and the web app, then
+cd e2e && npm ci && npx playwright install chromium && npx playwright test
 ```
 
 ## Configuration (API)
@@ -87,6 +128,7 @@ cd frontend && npm run lint && npm run typecheck && npm run build
 | `GEMINI_API_KEY` | empty | Empty means offline sample generator |
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Any Gemini model that supports JSON schema output |
 | `LLM_PROVIDER` | `auto` | `auto`, `gemini` or `fake` |
+| `DEMO_MODE` | `false` | Seeds the sample team and enables one-click demo sign-in |
 
 The web app needs one build-time variable: `API_URL`, the API's base URL.
 
@@ -102,8 +144,10 @@ The web app needs one build-time variable: `API_URL`, the API's base URL.
 ## Project layout
 
 ```
-backend/   FastAPI app, Alembic migrations, tests
+backend/   FastAPI app, Alembic migrations, seed data, tests
 frontend/  Next.js app
+e2e/       Playwright end-to-end tests
+docs/      Screenshots
 .github/   CI workflow
 ```
 

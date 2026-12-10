@@ -23,6 +23,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-local-compose-secret-change-me-0123456789}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      # Loads the "Northwind Labs" sample workspace and the one-click demo button.
+      DEMO_MODE: ${DEMO_MODE:-true}
     depends_on:
       db:
         condition: service_healthy
