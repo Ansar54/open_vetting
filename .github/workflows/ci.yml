@@ -111,7 +111,7 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
       - name: Wait for the stack
-        run: npx --yes wait-on@8 -t 60000 http://localhost:3000/api/health
+        run: npx --yes wait-on@8 -t 60000 http-get://localhost:3000/api/health
       - name: Run E2E tests
         working-directory: e2e
         run: npx playwright test --trace retain-on-failure
