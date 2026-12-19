@@ -14,15 +14,15 @@ function List() {
   if (!data) return <Loading />;
   if (!data.length)
     return (
-      <div className="rounded-lg border border-dashed border-line px-6 py-16 text-center">
-        <h2 className="text-xl font-bold">No tests yet</h2>
+      <div className="rounded-xl border border-dashed border-slate-300 bg-sheet px-6 py-16 text-center">
+        <h2 className="text-xl font-semibold">No tests yet</h2>
         <p className="mx-auto mt-2 max-w-md text-muted">
           When a recruiter sends you a test link, open it to start. Your results will appear here.
         </p>
       </div>
     );
   return (
-    <ul className="divide-y divide-line rounded-lg border border-line bg-sheet">
+    <ul className="divide-y divide-line rounded-xl border border-line bg-sheet shadow-[var(--shadow-card)]">
       {data.map((t) => (
         <li key={t.attempt_id}>
           <Link
@@ -57,7 +57,7 @@ export default function CandidateHome() {
     <RequireRole role="candidate">
       {() => (
         <>
-          <PageTitle title="Your tests" />
+          <PageTitle title="Your tests" description="Tests you have been invited to, and your results." />
           <List />
         </>
       )}

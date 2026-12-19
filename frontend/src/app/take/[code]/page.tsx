@@ -179,7 +179,7 @@ function Test({ attempt }: { attempt: AttemptStart }) {
             onClick={() => setIndex(i)}
             aria-current={i === index ? "step" : undefined}
             aria-label={`Question ${i + 1}${answers[x.id] != null ? ", answered" : ""}`}
-            className={`h-8 w-8 rounded-md border text-sm font-semibold tabular-nums ${
+            className={`h-8 w-8 rounded-lg border text-sm font-semibold tabular-nums ${
               i === index
                 ? "border-pencil bg-pencil text-white"
                 : answers[x.id] != null
@@ -206,7 +206,7 @@ function Test({ attempt }: { attempt: AttemptStart }) {
               return (
                 <label
                   key={i}
-                  className={`flex cursor-pointer items-start gap-3 rounded-md border px-4 py-3 transition-colors ${
+                  className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 transition-colors ${
                     selected ? "border-ink/40 bg-marker/70" : "border-line hover:border-ink/30"
                   }`}
                 >
@@ -269,7 +269,7 @@ export default function TakePage() {
   if (error)
     return (
       <div className="mx-auto max-w-md text-center">
-        <h1 className="text-2xl font-bold">This link isn&apos;t active</h1>
+        <h1 className="text-2xl font-semibold">This link isn&apos;t active</h1>
         <p className="mt-2 text-muted">
           The test may have closed, or the link may be incomplete. Ask the recruiter who sent it
           for a new link.
@@ -294,7 +294,7 @@ export default function TakePage() {
   return (
     <div className="mx-auto max-w-xl">
       <p className="text-sm text-muted">Sent by {invite.company_contact}</p>
-      <h1 className="mt-1 text-3xl font-bold">{invite.title}</h1>
+      <h1 className="mt-1 text-3xl font-semibold">{invite.title}</h1>
       <Sheet className="mt-6">
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
           <div>

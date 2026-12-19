@@ -1,6 +1,6 @@
 import type { TopicScore } from "@/lib/types";
 
-/** The score written on the paper and circled in pen, like a marked test. */
+/** Circular score gauge, green at or above the pass mark and red below it. */
 export function ScoreMark({
   score,
   passed,
@@ -12,35 +12,36 @@ export function ScoreMark({
 }) {
   const colour = passed === false ? "var(--color-fail)" : "var(--color-pass)";
   const big = size === "lg";
+  const r = 42;
+  const len = 2 * Math.PI * r;
+  const clamped = Math.max(0, Math.min(100, score));
   return (
     <div
-      className={`relative inline-grid place-items-center ${big ? "h-40 w-48" : "h-14 w-20"}`}
+      className={`relative inline-grid shrink-0 place-items-center ${big ? "h-36 w-36" : "h-11 w-11"}`}
       aria-label={`Score ${score} percent${passed === null ? "" : passed ? ", passed" : ", below the pass mark"}`}
     >
-      <svg viewBox="0 0 200 160" className="absolute inset-0 h-full w-full" aria-hidden>
-        <path
-          d="M40 92 C 30 40, 120 14, 166 48 C 196 72, 176 134, 104 140 C 44 146, 18 112, 34 76 C 44 56, 70 40, 92 36"
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
+        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-line)" strokeWidth={big ? 7 : 9} />
+        <circle
+          cx="50"
+          cy="50"
+          r={r}
           fill="none"
           stroke={colour}
-          strokeWidth={big ? 4 : 7}
+          strokeWidth={big ? 7 : 9}
           strokeLinecap="round"
+          strokeDasharray={len}
+          strokeDashoffset={len * (1 - clamped / 100)}
           style={
             big
-              ? ({
-                  strokeDasharray: 520,
-                  ["--len" as string]: 520,
-                  animation: "draw 900ms ease-out 150ms both",
-                } as React.CSSProperties)
+              ? ({ ["--len" as string]: len, animation: "ring 900ms ease-out 150ms both" } as React.CSSProperties)
               : undefined
           }
         />
       </svg>
-      <span
-        className={`relative font-display font-bold tabular-nums ${big ? "text-6xl" : "text-base"}`}
-        style={{ color: colour }}
-      >
+      <span className={`relative text-center font-semibold tabular-nums ${big ? "text-4xl" : "text-[0.7rem]"}`}>
         {score}
-        <span className={big ? "text-3xl" : "text-[0.65rem]"}>%</span>
+        <span className={big ? "text-xl text-muted" : "text-[0.55rem] text-muted"}>%</span>
       </span>
     </div>
   );
@@ -59,9 +60,9 @@ export function TopicBars({ topics }: { topics: TopicScore[] }) {
                 {t.correct} of {t.total}
               </span>
             </div>
-            <div className="mt-1 h-2 rounded-full bg-line/60">
+            <div className="mt-1.5 h-1.5 rounded-full bg-slate-100">
               <div
-                className={`h-2 rounded-full ${pct >= 50 ? "bg-pass" : "bg-fail"}`}
+                className={`h-1.5 rounded-full ${pct >= 50 ? "bg-pass" : "bg-fail"}`}
                 style={{ width: `${Math.max(pct, 2)}%` }}
               />
             </div>

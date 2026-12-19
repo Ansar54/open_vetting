@@ -1,46 +1,65 @@
 @import "tailwindcss";
 
-/* Open Vetting: a graded-paper metaphor. Cool paper, ink text, one blue
-   working colour, and highlighter yellow reserved for the candidate's own
-   choices. The score mark is the single expressive element. */
+/* Open Vetting design tokens. Slate neutrals, one indigo brand colour, and
+   green/red reserved for pass/fail. Token names are kept from v1 so every
+   page picks up the new palette. */
 @theme {
-  --color-paper: #f4f5f7;
+  --color-paper: #f7f8fa;
   --color-sheet: #ffffff;
-  --color-ink: #14213d;
-  --color-muted: #5b6477;
-  --color-line: #d8dce3;
-  --color-pencil: #2541b2;
-  --color-pencil-dark: #1a2f86;
-  --color-marker: #ffe873;
-  --color-pass: #1f7a4d;
-  --color-fail: #b23a3a;
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-line: #e5e7eb;
+  --color-pencil: #4f46e5;
+  --color-pencil-dark: #4338ca;
+  --color-marker: #e0e7ff;
+  --color-pass: #059669;
+  --color-fail: #dc2626;
+  --color-warn: #d97706;
+  --color-night: #0b1020;
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display-face), var(--font-body), sans-serif;
+  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.06);
+  --shadow-lift: 0 1px 2px rgb(15 23 42 / 0.05), 0 24px 48px -24px rgb(15 23 42 / 0.25);
 }
 
 html {
   background: var(--color-paper);
   color: var(--color-ink);
+  scroll-behavior: smooth;
 }
 
 body {
   font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.55;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  font-feature-settings: "cv11", "ss01";
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
   line-height: 1.15;
+}
+
+code {
+  font-family: var(--font-mono);
 }
 
 :focus-visible {
   outline: 2px solid var(--color-pencil);
   outline-offset: 2px;
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(15 23 42 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 23 42 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -52,11 +71,8 @@ h3 {
   }
 }
 
-@keyframes draw {
+@keyframes ring {
   from {
     stroke-dashoffset: var(--len);
-  }
-  to {
-    stroke-dashoffset: 0;
   }
 }

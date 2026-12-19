@@ -7,7 +7,15 @@ import { useSession } from "@/lib/session";
 import type { Me } from "@/lib/types";
 import { Button } from "./ui";
 
-export function DemoButton({ variant = "secondary" }: { variant?: "primary" | "secondary" }) {
+export function DemoButton({
+  variant = "secondary",
+  className = "",
+  label = "Explore the live demo",
+}: {
+  variant?: "primary" | "secondary" | "dark";
+  className?: string;
+  label?: string;
+}) {
   const router = useRouter();
   const { setUser } = useSession();
   const [busy, setBusy] = useState(false);
@@ -16,6 +24,7 @@ export function DemoButton({ variant = "secondary" }: { variant?: "primary" | "s
     <span className="inline-flex flex-col">
       <Button
         variant={variant}
+        className={className}
         disabled={busy}
         onClick={async () => {
           setBusy(true);
@@ -30,7 +39,7 @@ export function DemoButton({ variant = "secondary" }: { variant?: "primary" | "s
           }
         }}
       >
-        {busy ? "Opening demo…" : "Explore the live demo"}
+        {busy ? "Opening demo…" : label}
       </Button>
       {error && <span className="mt-1 text-xs text-fail">{error}</span>}
     </span>

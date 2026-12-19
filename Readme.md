@@ -9,13 +9,13 @@ pipeline, and analytics show where applicants struggle.
 ![CI](https://github.com/Ansar54/open_vetting/actions/workflows/ci.yml/badge.svg)
 
 **Try it:** `docker compose up --build`, open http://localhost:3000 and press
-**Explore the live demo**. That signs you in to a seeded team with 4 tests and 32 candidates.
+**Try the live demo**. That signs you in to a seeded team with 4 tests and 32 candidates.
 
 | Dashboard | Candidate review |
 |---|---|
 | ![Dashboard](docs/screenshots/dashboard.png) | ![Candidate](docs/screenshots/candidate.png) |
-| **Per-question analytics** | **Taking a test (mobile)** |
-| ![Analytics](docs/screenshots/analytics.png) | ![Take a test](docs/screenshots/take-test-mobile.png) |
+| **Per-question analytics** | **Sign in** |
+| ![Analytics](docs/screenshots/analytics.png) | ![Sign in](docs/screenshots/sign-in.png) |
 
 ## Features
 

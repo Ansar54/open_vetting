@@ -48,7 +48,7 @@ export default function LibraryPage() {
 
   return (
     <>
-      <PageTitle title="Question library">
+      <PageTitle title="Question library" description="Reviewed questions your team can reuse in any test.">
         <Button onClick={() => setAdding(true)}>Add a question</Button>
       </PageTitle>
       <p className="-mt-4 mb-6 max-w-prose text-muted">
@@ -91,7 +91,7 @@ export default function LibraryPage() {
       <ErrorNote>{actionError}</ErrorNote>
 
       {visible.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-line px-6 py-12 text-center text-muted">
+        <p className="rounded-xl border border-dashed border-slate-300 bg-sheet px-6 py-12 text-center text-muted">
           {data.length === 0
             ? "The library is empty. Save a question from any test, or add one here."
             : "No questions match."}

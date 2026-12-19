@@ -4,17 +4,17 @@ import { stageLabel, stageOrder } from "@/lib/format";
 import type { Signals, Stage } from "@/lib/types";
 
 const stageStyle: Record<Stage, string> = {
-  in_progress: "border-line text-muted",
-  to_review: "border-pencil/30 bg-pencil/5 text-pencil",
-  shortlisted: "border-ink/25 bg-marker/50 text-ink",
-  interviewing: "border-ink/25 bg-marker/50 text-ink",
-  hired: "border-pass/30 bg-pass/10 text-pass",
-  rejected: "border-line bg-paper text-muted",
+  in_progress: "bg-slate-50 text-slate-600 ring-slate-500/15",
+  to_review: "bg-indigo-50 text-indigo-700 ring-indigo-600/20",
+  shortlisted: "bg-sky-50 text-sky-700 ring-sky-600/20",
+  interviewing: "bg-amber-50 text-amber-800 ring-amber-600/20",
+  hired: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+  rejected: "bg-slate-100 text-slate-500 ring-slate-500/15",
 };
 
 export function StageBadge({ stage }: { stage: Stage }) {
   return (
-    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${stageStyle[stage]}`}>
+    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${stageStyle[stage]}`}>
       {stageLabel[stage]}
     </span>
   );
@@ -39,7 +39,7 @@ export function StageSelect({
       disabled={disabled || value === "in_progress"}
       onChange={(e) => onChange(e.target.value as Stage)}
       onClick={(e) => e.stopPropagation()}
-      className="rounded-md border border-line bg-sheet px-2 py-1 text-sm font-semibold focus:border-pencil focus:outline-none"
+      className="rounded-lg border border-line bg-sheet px-2.5 py-1.5 text-sm font-medium shadow-[var(--shadow-card)] focus:border-pencil focus:outline-none focus:ring-4 focus:ring-pencil/10"
     >
       {options.map((s) => (
         <option key={s} value={s}>

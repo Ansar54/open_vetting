@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { SignalFlag, StageSelect } from "@/components/pipeline";
 import { ScoreMark } from "@/components/score-mark";
-import { ErrorNote, Input, Loading, PageTitle, Select } from "@/components/ui";
+import { Avatar, ErrorNote, Input, Loading, PageTitle, Select } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
 import { relative, stageLabel, stageOrder } from "@/lib/format";
 import type { AssessmentSummary, CandidateRow, Stage } from "@/lib/types";
@@ -50,7 +50,7 @@ export default function CandidatesPage() {
 
   return (
     <>
-      <PageTitle title="Candidates" />
+      <PageTitle title="Candidates" description="Everyone who has taken one of your tests, with their score and hiring stage." />
 
       <div role="tablist" aria-label="Pipeline stage" className="mb-4 flex flex-wrap gap-1.5">
         {(["all", ...stageOrder] as const).map((s) => (
@@ -59,8 +59,8 @@ export default function CandidatesPage() {
             role="tab"
             aria-selected={stage === s}
             onClick={() => setStage(s)}
-            className={`rounded-full border px-3 py-1 text-sm font-semibold ${
-              stage === s ? "border-pencil bg-pencil text-white" : "border-line bg-sheet text-muted hover:text-ink"
+            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+              stage === s ? "bg-ink text-white shadow-sm" : "text-muted hover:bg-sheet hover:text-ink"
             }`}
           >
             {s === "all" ? "All" : stageLabel[s]}{" "}
@@ -97,24 +97,25 @@ export default function CandidatesPage() {
       {!rows ? (
         <Loading />
       ) : visible.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-line px-6 py-12 text-center text-muted">
+        <p className="rounded-xl border border-dashed border-slate-300 bg-sheet px-6 py-12 text-center text-muted">
           {rows.length === 0
             ? "No candidates yet. Share a published test's link to start your pipeline."
             : "No candidates match these filters."}
         </p>
       ) : (
-        <ul className="divide-y divide-line rounded-lg border border-line bg-sheet">
+        <ul className="divide-y divide-line rounded-xl border border-line bg-sheet shadow-[var(--shadow-card)]">
           {visible.map((r) => (
-            <li key={r.attempt_id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-paper/60">
+            <li key={r.attempt_id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 transition-colors hover:bg-paper/70">
               {r.score !== null ? (
                 <ScoreMark score={r.score} passed={r.passed} size="sm" />
               ) : (
-                <span className="grid h-14 w-20 place-items-center text-xs font-semibold text-muted">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-center text-[0.6rem] leading-tight font-medium text-muted">
                   Not finished
                 </span>
               )}
+              <Avatar name={r.candidate.full_name} />
               <Link href={`/recruiter/candidates/${r.attempt_id}`} className="min-w-0 flex-1 basis-48">
-                <p className="font-semibold hover:underline">{r.candidate.full_name}</p>
+                <p className="font-medium hover:text-pencil">{r.candidate.full_name}</p>
                 <p className="truncate text-sm text-muted">
                   {r.assessment_title}, {relative(r.submitted_at ?? r.started_at)}
                   {r.notes_count > 0 && `, ${r.notes_count} note${r.notes_count > 1 ? "s" : ""}`}

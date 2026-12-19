@@ -56,13 +56,13 @@ export function ColumnChart({
               y2={y(t)}
               stroke="var(--color-line)"
               strokeWidth={1}
-              strokeDasharray={t === 0 ? undefined : "2 3"}
+              strokeDasharray={t === 0 ? undefined : "3 4"}
             />
             <text
               x={pad.left - 6}
               y={y(t) + 4}
               textAnchor="end"
-              className="fill-muted text-[12px] tabular-nums"
+              className="fill-muted text-[11px] tabular-nums"
             >
               {Number.isInteger(t) ? t : t.toFixed(1)}
             </text>
@@ -86,7 +86,7 @@ export function ColumnChart({
                   x={x + barW / 2}
                   y={H - 6}
                   textAnchor="middle"
-                  className="fill-muted text-[12px]"
+                  className="fill-muted text-[11px]"
                 >
                   {d.label}
                 </text>
@@ -106,13 +106,13 @@ export function ColumnChart({
       </svg>
       {hover !== null && (
         <div
-          className="pointer-events-none absolute -translate-x-1/2 rounded-md border border-line bg-sheet px-2.5 py-1.5 text-xs shadow-sm"
+          className="pointer-events-none absolute -translate-x-1/2 rounded-lg bg-ink px-2.5 py-1.5 text-xs text-white shadow-lg"
           style={{
             left: `${((pad.left + hover * step + step / 2) / W) * 100}%`,
             top: 0,
           }}
         >
-          <p className="text-muted">{data[hover].tip ?? data[hover].label}</p>
+          <p className="text-white/70">{data[hover].tip ?? data[hover].label}</p>
           <p className="font-semibold tabular-nums">
             {data[hover].value}
             {unit}
@@ -164,15 +164,15 @@ export function BarList({
       {items.map((it) => (
         <li key={it.label}>
           <div className="flex justify-between gap-3 text-sm">
-            <span className="truncate font-semibold">{it.label}</span>
+            <span className="truncate font-medium">{it.label}</span>
             <span className="shrink-0 tabular-nums text-muted">
               {format(it.value)}
               {it.detail && <span className="ml-1 text-xs">({it.detail})</span>}
             </span>
           </div>
-          <div className="mt-1 h-2 rounded-full bg-line/50">
+          <div className="mt-1.5 h-1.5 rounded-full bg-slate-100">
             <div
-              className={`h-2 rounded-full ${colours[tone ? tone(it.value) : "pencil"]}`}
+              className={`h-1.5 rounded-full ${colours[tone ? tone(it.value) : "pencil"]}`}
               style={{ width: `${Math.max((it.value / top) * 100, it.value > 0 ? 1.5 : 0)}%` }}
             />
           </div>
@@ -186,16 +186,21 @@ export function StatTile({
   label,
   value,
   detail,
+  icon,
 }: {
   label: string;
   value: string;
   detail?: string;
+  icon?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-line bg-sheet px-5 py-4">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 font-display text-3xl font-bold tabular-nums">{value}</p>
-      {detail && <p className="mt-0.5 text-xs text-muted">{detail}</p>}
+    <div className="rounded-xl border border-line bg-sheet p-5 shadow-[var(--shadow-card)]">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-medium text-muted">{label}</p>
+        {icon && <span className="grid h-8 w-8 place-items-center rounded-lg bg-pencil/10 text-pencil">{icon}</span>}
+      </div>
+      <p className="mt-3 text-[1.75rem] leading-none font-semibold tracking-tight tabular-nums">{value}</p>
+      {detail && <p className="mt-2 text-xs text-muted">{detail}</p>}
     </div>
   );
 }

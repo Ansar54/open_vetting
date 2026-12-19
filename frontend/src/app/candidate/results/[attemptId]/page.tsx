@@ -17,7 +17,7 @@ function View({ attemptId }: { attemptId: string }) {
       <Link href="/candidate" className="text-sm font-semibold text-pencil hover:underline">
         Your tests
       </Link>
-      <h1 className="mt-3 mb-2 text-3xl font-bold">{r.assessment_title}</h1>
+      <h1 className="mt-3 mb-2 text-3xl font-semibold">{r.assessment_title}</h1>
       <p className="mb-6 text-muted">Your answers are submitted and the recruiter can see this result.</p>
       <ResultSummary r={r} audience="candidate" />
     </>

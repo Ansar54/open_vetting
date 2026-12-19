@@ -146,7 +146,7 @@ function Questions({
       )}
 
       {a.questions.length === 0 && editing !== "new" && (
-        <p className="rounded-lg border border-dashed border-line px-6 py-10 text-center text-muted">
+        <p className="rounded-xl border border-dashed border-slate-300 bg-sheet px-6 py-10 text-center text-muted">
           No questions yet. Write them with AI or add your own.
         </p>
       )}
@@ -178,7 +178,7 @@ function Questions({
                     {q.options.map((o, i) => (
                       <li
                         key={i}
-                        className={`rounded-md px-3 py-1.5 ${
+                        className={`rounded-lg px-3 py-1.5 ${
                           i === q.correct_index
                             ? "border border-pass/30 bg-pass/5 font-semibold text-pass"
                             : "border border-transparent"
@@ -248,7 +248,7 @@ function LibraryPicker({
 
   return (
     <Sheet className="!p-5">
-      <h3 className="mb-3 font-bold">Add from your library</h3>
+      <h3 className="mb-3 font-semibold">Add from your library</h3>
       <ErrorNote>{error || addError}</ErrorNote>
       {!available ? (
         <Loading />
@@ -258,7 +258,7 @@ function LibraryPicker({
         <ul className="max-h-80 space-y-1 overflow-y-auto">
           {available.map((d) => (
             <li key={d.id}>
-              <label className="flex cursor-pointer gap-3 rounded-md px-2 py-2 hover:bg-paper">
+              <label className="flex cursor-pointer gap-3 rounded-lg px-2 py-2 hover:bg-paper">
                 <input
                   type="checkbox"
                   className="mt-1 h-4 w-4 accent-pencil"
@@ -297,7 +297,7 @@ function Analytics({ a }: { a: AssessmentDetail }) {
   if (!s) return <Loading />;
   if (!s.completed)
     return (
-      <p className="rounded-lg border border-dashed border-line px-6 py-10 text-center text-muted">
+      <p className="rounded-xl border border-dashed border-slate-300 bg-sheet px-6 py-10 text-center text-muted">
         Analytics appear once candidates finish the test.
       </p>
     );
@@ -314,14 +314,14 @@ function Analytics({ a }: { a: AssessmentDetail }) {
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Sheet className="!p-5">
-          <h3 className="mb-3 font-bold">Score distribution</h3>
+          <h3 className="mb-3 font-semibold">Score distribution</h3>
           <ColumnChart
             title="Candidates per score band"
             data={s.score_histogram.map((b) => ({ label: b.label.split("–")[0], value: b.count, tip: `${b.label}%` }))}
           />
         </Sheet>
         <Sheet className="!p-5">
-          <h3 className="mb-4 font-bold">Accuracy by skill</h3>
+          <h3 className="mb-4 font-semibold">Accuracy by skill</h3>
           <BarList
             items={s.skills.map((k) => ({ label: k.topic, value: k.pct_correct }))}
             max={100}
@@ -331,7 +331,7 @@ function Analytics({ a }: { a: AssessmentDetail }) {
         </Sheet>
       </div>
       <Sheet className="!p-0">
-        <h3 className="px-5 pt-5 font-bold">Questions, hardest first</h3>
+        <h3 className="px-5 pt-5 font-semibold">Questions, hardest first</h3>
         <p className="px-5 pb-3 text-sm text-muted">
           Bars show how answers split across options: green is the correct one. A question most
           strong candidates miss may be ambiguous, so check its wording.
@@ -383,14 +383,14 @@ function Candidates({ a }: { a: AssessmentDetail }) {
   if (!data) return <Loading />;
   if (!data.length)
     return (
-      <p className="rounded-lg border border-dashed border-line px-6 py-10 text-center text-muted">
+      <p className="rounded-xl border border-dashed border-slate-300 bg-sheet px-6 py-10 text-center text-muted">
         {a.status === "published"
           ? "No one has started this test yet. Share the candidate link to get started."
           : "Publish the test, then share the candidate link."}
       </p>
     );
   return (
-    <ul className="divide-y divide-line rounded-lg border border-line bg-sheet">
+    <ul className="divide-y divide-line rounded-xl border border-line bg-sheet shadow-[var(--shadow-card)]">
       {data.map((r) => (
         <li key={r.attempt_id}>
           <Link
@@ -400,7 +400,7 @@ function Candidates({ a }: { a: AssessmentDetail }) {
             {r.score !== null ? (
               <ScoreMark score={r.score} passed={r.passed} size="sm" />
             ) : (
-              <span className="grid h-14 w-20 place-items-center text-xs font-semibold text-muted">Not finished</span>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-center text-[0.6rem] leading-tight font-medium text-muted">Not finished</span>
             )}
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{r.candidate.full_name}</p>
@@ -449,7 +449,7 @@ function Editor({ id }: { id: string }) {
       <div className="mt-3 mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-3xl font-bold">{a.title}</h1>
+            <h1 className="text-3xl font-semibold">{a.title}</h1>
             <StatusPill status={a.status} />
           </div>
           <p className="mt-1 text-muted">

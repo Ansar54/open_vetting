@@ -51,11 +51,11 @@ export default function TeamPage() {
 
   return (
     <>
-      <PageTitle title="Team" />
+      <PageTitle title="Team" description="Invite colleagues to review candidates and manage tests together." />
       <ErrorNote>{actionError}</ErrorNote>
 
       <Sheet className="mb-6 !p-5">
-        <h2 className="mb-3 text-lg font-bold">Company name</h2>
+        <h2 className="mb-3 text-lg font-semibold">Company name</h2>
         {isAdmin ? (
           <form
             className="flex flex-wrap gap-2"
@@ -84,7 +84,7 @@ export default function TeamPage() {
       </Sheet>
 
       <Sheet className="mb-6 !p-0">
-        <h2 className="px-5 pt-5 pb-3 text-lg font-bold">Members</h2>
+        <h2 className="px-5 pt-5 pb-3 text-lg font-semibold">Members</h2>
         <ul className="divide-y divide-line border-t border-line">
           {team.members.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
@@ -138,7 +138,7 @@ export default function TeamPage() {
 
       {isAdmin && (
         <Sheet className="!p-5">
-          <h2 className="text-lg font-bold">Invite a teammate</h2>
+          <h2 className="text-lg font-semibold">Invite a teammate</h2>
           <p className="mb-4 text-sm text-muted">
             They get a link to create their account and join this team. Links work once and
             expire after 7 days. Admins can invite people and manage the team.
@@ -173,7 +173,7 @@ export default function TeamPage() {
             <Button type="submit">Create invite</Button>
           </form>
           {created && (
-            <div className="mt-4 flex flex-wrap items-center gap-2 rounded-md bg-paper p-3">
+            <div className="mt-4 flex flex-wrap items-center gap-2 rounded-lg bg-paper p-3">
               <span className="text-sm">
                 Invite for <strong>{created.email}</strong> is ready. Send them this link:
               </span>
@@ -182,7 +182,7 @@ export default function TeamPage() {
           )}
           {team.invites.length > 0 && (
             <>
-              <h3 className="mt-6 mb-2 font-bold">Pending invites</h3>
+              <h3 className="mt-6 mb-2 font-semibold">Pending invites</h3>
               <ul className="divide-y divide-line text-sm">
                 {team.invites.map((i) => (
                   <li key={i.id} className="flex flex-wrap items-center gap-3 py-2">

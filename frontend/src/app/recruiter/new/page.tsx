@@ -101,7 +101,7 @@ function NewForm() {
 export default function NewAssessmentPage() {
   return (
     <>
-          <PageTitle title="Create a test" />
+          <PageTitle title="Create a test" description="Describe the role and skills. AI drafts the questions and answer key for you to review." />
           <NewForm />
         </>
   );

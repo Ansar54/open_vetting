@@ -32,7 +32,7 @@ function Notes({ attemptId, notes, onAdd }: { attemptId: string; notes: Note[]; 
   }
   return (
     <Sheet className="!p-5">
-      <h2 className="mb-3 text-lg font-bold">Team notes</h2>
+      <h2 className="mb-3 text-lg font-semibold">Team notes</h2>
       {notes.length === 0 && <p className="mb-3 text-sm text-muted">No notes yet. Only your team can see them.</p>}
       <ol className="mb-4 space-y-3">
         {notes.map((n) => (
@@ -91,7 +91,7 @@ export default function CandidatePage() {
       </Link>
       <div className="mt-3 mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">{r.candidate.full_name}</h1>
+          <h1 className="text-3xl font-semibold">{r.candidate.full_name}</h1>
           <p className="text-muted">
             {r.candidate.email}.{" "}
             <Link href={`/recruiter/a/${r.assessment_id}`} className="hover:underline">
@@ -115,19 +115,19 @@ export default function CandidatePage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.3fr]">
         <Sheet className="!p-5">
-          <h2 className="mb-3 text-lg font-bold">Test activity</h2>
+          <h2 className="mb-3 text-lg font-semibold">Test activity</h2>
           <dl className="grid grid-cols-3 gap-3 text-center">
             <div>
               <dt className="text-xs text-muted">Time spent</dt>
-              <dd className="font-display text-xl font-bold tabular-nums">{duration(s.total_time_ms)}</dd>
+              <dd className="font-display text-xl font-semibold tabular-nums">{duration(s.total_time_ms)}</dd>
             </div>
             <div>
               <dt className="text-xs text-muted">Left the tab</dt>
-              <dd className="font-display text-xl font-bold tabular-nums">{s.focus_lost_count}</dd>
+              <dd className="font-display text-xl font-semibold tabular-nums">{s.focus_lost_count}</dd>
             </div>
             <div>
               <dt className="text-xs text-muted">Pastes</dt>
-              <dd className="font-display text-xl font-bold tabular-nums">{s.paste_count}</dd>
+              <dd className="font-display text-xl font-semibold tabular-nums">{s.paste_count}</dd>
             </div>
           </dl>
           <div className="mt-3">
@@ -147,7 +147,7 @@ export default function CandidatePage() {
 
       {r.submitted_at && (
         <>
-          <h2 className="mt-10 mb-4 text-xl font-bold">Answers</h2>
+          <h2 className="mt-10 mb-4 text-xl font-semibold">Answers</h2>
           <ol className="space-y-4">
             {r.review.map((q, n) => (
               <li key={q.question_id}>
@@ -170,7 +170,7 @@ export default function CandidatePage() {
                       return (
                         <li
                           key={i}
-                          className={`flex justify-between gap-3 rounded-md border px-3 py-1.5 ${
+                          className={`flex justify-between gap-3 rounded-lg border px-3 py-1.5 ${
                             correct
                               ? "border-pass/30 bg-pass/5 text-pass"
                               : picked

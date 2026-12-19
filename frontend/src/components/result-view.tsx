@@ -17,13 +17,13 @@ export function ResultSummary({ r, audience }: { r: Result; audience: "candidate
       <div className="space-y-6">
         {r.topics.length > 0 && (
           <div>
-            <h2 className="mb-3 text-lg font-bold">By skill</h2>
+            <h2 className="mb-3 text-lg font-semibold">By skill</h2>
             <TopicBars topics={r.topics} />
           </div>
         )}
         {r.feedback && (
           <div>
-            <h2 className="mb-1 text-lg font-bold">
+            <h2 className="mb-1 text-lg font-semibold">
               {audience === "candidate" ? "Feedback for you" : "Feedback sent to the candidate"}
             </h2>
             <p className="max-w-prose text-muted">{r.feedback}</p>

@@ -21,7 +21,7 @@ export default function JoinTeamPage() {
   if (error)
     return (
       <div className="mx-auto max-w-md text-center">
-        <h1 className="text-2xl font-bold">This invite isn&apos;t valid</h1>
+        <h1 className="text-2xl font-semibold">This invite isn&apos;t valid</h1>
         <p className="mt-2 text-muted">It may have expired or already been used. Ask your teammate for a new one.</p>
       </div>
     );
@@ -54,7 +54,7 @@ export default function JoinTeamPage() {
   return (
     <div className="mx-auto max-w-md">
       <p className="text-sm text-muted">{invite.invited_by} invited you</p>
-      <h1 className="mt-1 mb-6 text-3xl font-bold">Join {invite.org_name} on Open Vetting</h1>
+      <h1 className="mt-1 mb-6 text-3xl font-semibold">Join {invite.org_name} on Open Vetting</h1>
       <Sheet>
         <form onSubmit={onSubmit} className="space-y-5">
           <Field label="Email">

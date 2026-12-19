@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 
 test("demo workspace shows analytics, pipeline, library and team", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Explore the live demo" }).click();
+  await page.getByRole("button", { name: "Try the live demo" }).click();
   await expect(page).toHaveURL(/\/recruiter$/);
-  await expect(page.getByRole("heading", { name: "Northwind Labs" })).toBeVisible();
+  await expect(page.getByText("Northwind Labs").first()).toBeVisible();
   await expect(page.getByText("Score distribution")).toBeVisible();
 
   await page.getByRole("navigation", { name: "Workspace" }).getByRole("link", { name: "Candidates" }).click();
