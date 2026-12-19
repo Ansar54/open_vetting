@@ -1,0 +1,27 @@
+# Render Blueprint for the API (free web service).
+# Database: use a free Neon Postgres and paste its URL into DATABASE_URL.
+# The web app deploys separately on Vercel (see README).
+services:
+  - type: web
+    name: open-vetting-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: DEMO_MODE
+        value: "true"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: CORS_ORIGINS
+        sync: false

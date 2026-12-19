@@ -1,0 +1,45 @@
+# Local full stack: http://localhost:3000
+#   docker compose up --build
+# Set GEMINI_API_KEY in your shell or a .env file next to this one for real
+# AI questions; without it the API uses an offline sample generator.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: openvetting
+      POSTGRES_PASSWORD: openvetting
+      POSTGRES_DB: openvetting
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openvetting"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://openvetting:openvetting@db:5432/openvetting
+      JWT_SECRET: ${JWT_SECRET:-local-compose-secret-change-me-0123456789}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+      # Loads the "Northwind Labs" sample workspace and the one-click demo button.
+      DEMO_MODE: ${DEMO_MODE:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        API_URL: http://api:8000
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
